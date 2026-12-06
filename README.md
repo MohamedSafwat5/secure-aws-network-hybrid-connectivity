@@ -35,17 +35,26 @@ The VPC contains six subnets distributed across two Availability Zones.
 | DB Subnet A     | 10.0.21.0/24 | us-east-1a        | Database    |
 | DB Subnet B     | 10.0.22.0/24 | us-east-1b        | Database    |
 
-## 4. Routing Architecture
+## ## 4. Routing Architecture
 
 Three dedicated route tables are configured:
 
 - **Public Route Table:** Associated with both public subnets. Routes internet-bound traffic through the Internet Gateway.
-- **Private App Route Table:** Associated with both application subnets. Currently contains only the local VPC route.
-- **Private DB Route Table:** Associated with both database subnets. Currently contains only the local VPC route.
+- **Private App Route Table:** Associated with both application subnets. Routes internet-bound traffic through the NAT Gateway.
+- **Private DB Route Table:** Associated with both database subnets. Contains only the local VPC route, keeping database subnets isolated from direct internet routing.
 
 An Internet Gateway is attached to the VPC.
 
-NAT Gateway has not been deployed yet.
+### NAT Gateway Configuration
+
+A NAT Gateway is defined in Public Subnet A.
+
+- An Elastic IP is allocated and associated with the NAT Gateway.
+- The Private App Route Table sends `0.0.0.0/0` traffic to the NAT Gateway.
+- Application instances can initiate outbound internet connections without requiring public IP addresses.
+- The NAT Gateway uses the Internet Gateway to reach the public internet.
+
+**Architecture Note:** The current configuration uses one NAT Gateway shared by both private application subnets. This is a cost-conscious setup, but it introduces an Availability Zone dependency. A production architecture may deploy one NAT Gateway per Availability Zone for improved resilience.
 
 ## 5. Security Groups
 
